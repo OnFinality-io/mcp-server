@@ -595,5 +595,27 @@
       "name": "OnFinality EVM 工具箱",
       "description": "通过本地 stdio 使用 28 个只读工具，查询余额、交易回执、以太坊手续费、Polygon NFT、BSC 授权和 Arbitrum L1 费用。"
     }
+  ],
+  "cloudEndpoint": null,
+  "artifacts": null,
+  "deploymentOptions": [
+    {
+      "installationMethod": "npx",
+      "isRecommended": true,
+      "connection": {
+        "type": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "https://codeload.github.com/OnFinality-io/mcp-server/tar.gz/c7df7d817a3a93eaf34157526881ad4e5e8d24d2",
+          "--chain",
+          "all"
+        ]
+      },
+      "description": "Local EVM Toolkit for Node.js 22.12 or later. Uses public mainnet RPCs.",
+      "oauth": {
+        "type": "none"
+      }
+    }
   ]
 }
