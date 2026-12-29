@@ -12,7 +12,7 @@ export const pricing = {
   ],
 };
 
-async function readJson(request, url, options = {}) {
+export async function readJson(request, url, options = {}) {
   const response = await request(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(8000) });
   if (!response.ok) {
     await response.body?.cancel();

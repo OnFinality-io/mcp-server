@@ -9,6 +9,11 @@
   "homepage": "https://onfinality.io/en/networks",
   "engines": { "node": ">=22.12" },
   "bin": { "onfinality-mcp": "src/index.js" },
-  "scripts": { "start": "node src/index.js", "test": "node --test", "smoke": "node scripts/smoke.js" },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.js",
+    "smoke:chains": "node scripts/smoke-chains.js"
+  },
   "dependencies": { "@modelcontextprotocol/sdk": "1.32.3" }
 }
