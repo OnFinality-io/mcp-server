@@ -1,0 +1,149 @@
+{
+  "author": "OnFinality",
+  "authorUrl": "https://github.com/OnFinality-io",
+  "cloudEndpoint": "https://api.onfinality.io/api/v1/public/mcp",
+  "description": "Find public blockchain RPC endpoints, methods, latest block heights and pricing. No API key needed.",
+  "homepage": "https://onfinality.io/en/networks",
+  "identifier": "onfinality-blockchain-rpc",
+  "name": "OnFinality Blockchain RPC",
+  "prompts": [],
+  "resources": [],
+  "tools": [
+    {
+      "name": "list_networks",
+      "description": "List OnFinality public RPC networks with keys and official network pages.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_network_info",
+      "description": "Get the network name, environment, protocol and official guide.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "description": "Network key from list_networks, e.g. eth, base or polkadot."
+          }
+        },
+        "required": [
+          "network"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_rpc_endpoint",
+      "description": "Get the public HTTPS RPC endpoint without an API key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "description": "Network key from list_networks, e.g. eth, base or polkadot."
+          }
+        },
+        "required": [
+          "network"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_rpc_methods",
+      "description": "Get selected public read methods, not a complete gateway allowlist.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "description": "Network key from list_networks, e.g. eth, base or polkadot."
+          }
+        },
+        "required": [
+          "network"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_latest_block",
+      "description": "Read the latest block height or chain-specific equivalent.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "description": "Network key from list_networks, e.g. eth, base or polkadot."
+          }
+        },
+        "required": [
+          "network"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_pricing",
+      "description": "Compare standard monthly OnFinality RPC plans in USD.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    }
+  ],
+  "version": "1.0.0",
+  "category": "developer",
+  "icon": "https://onfinality.io/logo-512.png",
+  "tags": [
+    "blockchain",
+    "rpc",
+    "web3",
+    "ethereum",
+    "solana",
+    "polkadot"
+  ],
+  "localizations": [
+    {
+      "locale": "zh-CN",
+      "name": "OnFinality 区块链 RPC",
+      "description": "查询支持的区块链、公共 RPC 地址、常用只读方法、最新区块高度和套餐价格。无需 API Key。"
+    }
+  ]
+}
