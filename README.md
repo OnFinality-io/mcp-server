@@ -1,10 +1,10 @@
 <img src="./icon.png" width="72" alt="OnFinality">
 
-# OnFinality Blockchain RPC MCP Server
+# OnFinality EVM Toolkit and Blockchain RPC MCP Server
 
 Check a wallet balance, inspect a transaction or compare network fees from your MCP client. All tools are read-only. You do not need an API key, wallet connection or signing credentials.
 
-Choose a mainnet below for seven local tools per chain, or use the [general server](#general-server) for six network discovery and pricing tools. The four chain servers use stdio and call OnFinality's public RPC endpoints directly. The hosted HTTP endpoint exposes the general server only.
+Use `--chain all` to start **OnFinality EVM Toolkit** with all 28 tools in one process. Choose a mainnet below for seven local tools per chain, or use the [general server](#general-server) for six network discovery and pricing tools. The four chain servers use stdio and call OnFinality's public RPC endpoints directly. The hosted HTTP endpoint exposes the general server only.
 
 | Mainnet and RPC guide | Chain ID | Startup option | Example task |
 | --- | ---: | --- | --- |
@@ -24,7 +24,26 @@ npm ci --ignore-scripts
 npm run smoke:chains
 ```
 
-Add the servers you want to your client's MCP configuration. Replace each example path with the absolute path to your clone. If your client cannot find Node, give the full path to the Node executable.
+### OnFinality EVM Toolkit for LobeHub Desktop
+
+Use this local stdio configuration for all four chains. Replace the example path with the absolute path to your clone. No API key or environment variables are required.
+
+```json
+{
+  "mcpServers": {
+    "onfinality-evm-toolkit": {
+      "command": "node",
+      "args": ["/absolute/path/to/mcp-server/src/index.js", "--chain", "all"]
+    }
+  }
+}
+```
+
+Try “Use eth_fee_budget to calculate the maximum execution fee for 21,000 gas at 30 gwei.” This runs offline and should return 0.00063 ETH.
+
+### Individual chain servers
+
+For a smaller tool list, configure individual chains instead of the combined toolkit. Add the servers you want to your client's MCP configuration. Replace each example path with the absolute path to your clone. If your client cannot find Node, give the full path to the Node executable.
 
 ```json
 {

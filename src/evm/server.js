@@ -14,7 +14,7 @@ const profiles = new Map([
   ['arbitrum', ['Arbitrum One', 42161, 'ETH', 'https://arbiscan.io', arbitrum]],
 ]);
 
-export function createChainServer(prefix, request = fetch) {
+function createProfile(prefix, request) {
   if (!profiles.has(prefix)) throw Error('Unknown chain. Use eth, polygon, bsc or arbitrum.');
   const [name, chainId, symbol, explorer, specialist] = profiles.get(prefix);
   const key = prefix === 'bsc' ? 'bnb' : prefix;
@@ -134,10 +134,8 @@ export function createChainServer(prefix, request = fetch) {
     return { content: [{ type: 'text', text }], isError };
   }
 
-  const server = new Server({ name: chain.identifier, version: '1.0.0' }, { capabilities: { tools: {} } });
   const rpc = makeRpc(chain, request);
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
-  server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
+  async function call(params) {
     const definition = definitions.get(params.name);
     if (!definition) return result({ error: 'Unknown tool' }, true);
     const args = params.arguments ?? {};
@@ -164,6 +162,23 @@ export function createChainServer(prefix, request = fetch) {
         true
       );
     }
+  }
+  return { name: chain.identifier, tools, call };
+}
+
+export function createChainServer(prefix, request = fetch) {
+  const selected = prefix === 'all' ? [...profiles.keys()] : [prefix];
+  const groups = selected.map(key => createProfile(key, request));
+  const name = prefix === 'all' ? 'onfinality-evm-toolkit' : groups[0].name;
+  const server = new Server({ name, version: '1.0.0' }, { capabilities: { tools: {} } });
+  const tools = groups.flatMap(group => group.tools);
+  const routes = new Map(groups.flatMap(group => group.tools.map(tool => [tool.name, group.call])));
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
+  server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
+    const call = routes.get(params.name);
+    if (call) return call(params);
+    if (groups.length === 1) return groups[0].call(params);
+    return { isError: true, content: [{ type: 'text', text: '{"error":"Unknown tool"}' }] };
   });
   return server;
 }

@@ -208,3 +208,25 @@ for (const prefix of Object.keys(profiles)) {
     assert.deepEqual(calls[0].payload.params, ['0xf', false]);
   });
 }
+
+test('combined EVM toolkit exposes all 28 tools and routes each chain independently', async t => {
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'combined-test', version: '1' });
+  const urls = [];
+  const server = createChainServer('all', async (url, options) => {
+    urls.push(url);
+    return Response.json({ jsonrpc: '2.0', id: JSON.parse(options.body).id, result: '0x10' });
+  });
+  await server.connect(a);
+  await client.connect(b);
+  t.after(async () => { await client.close(); await server.close(); });
+  const { tools } = await client.listTools();
+  assert.equal(new Set(tools.map(tool => tool.name)).size, 28);
+  for (const [prefix, [id, key]] of Object.entries(profiles)) {
+    const reply = await client.callTool({ name: prefix + '_latest_block', arguments: {} });
+    assert.equal(JSON.parse(reply.content[0].text).chainId, id);
+    assert.equal(urls.at(-1), 'https://' + key + '.api.onfinality.io/public');
+  }
+  assert((await client.callTool({ name: 'unknown', arguments: {} })).isError);
+  assert.equal(urls.length, 4);
+});

@@ -1,6 +1,6 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import manifest from '../lhm.plugin.json' with { type: 'json' };
+import manifest from './general-manifest.json' with { type: 'json' };
 import { createCatalog, getHeight, pricing, reader, rpcUrl, networksUrl } from './networks.js';
 
 function reply(data, isError = false) {

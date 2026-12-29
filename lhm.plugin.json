@@ -1,17 +1,16 @@
 {
   "author": "OnFinality",
   "authorUrl": "https://github.com/OnFinality-io",
-  "cloudEndpoint": "https://api.onfinality.io/api/v1/public/mcp",
-  "description": "Find public blockchain RPC endpoints, methods, latest block heights and pricing. No API key needed.",
+  "description": "Inspect balances, receipts, Ethereum fees, Polygon NFTs, BSC allowances and Arbitrum L1 costs with 28 read-only tools. Runs locally via stdio.",
   "homepage": "https://onfinality.io/en/networks",
-  "identifier": "onfinality-blockchain-rpc",
-  "name": "OnFinality Blockchain RPC",
+  "identifier": "onfinality-evm-toolkit",
+  "name": "OnFinality EVM Toolkit",
   "prompts": [],
   "resources": [],
   "tools": [
     {
-      "name": "list_networks",
-      "description": "List OnFinality public RPC networks with keys and official network pages.",
+      "name": "eth_network",
+      "description": "Ethereum: Show mainnet chain ID, currency, public RPC endpoint and block explorer.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -25,18 +24,19 @@
       }
     },
     {
-      "name": "get_network_info",
-      "description": "Get the network name, environment, protocol and official guide.",
+      "name": "eth_balance",
+      "description": "Ethereum: Read the latest native asset balance in base units and whole coins.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "network": {
+          "address": {
             "type": "string",
-            "description": "Network key from list_networks, e.g. eth, base or polkadot."
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Public EVM address"
           }
         },
         "required": [
-          "network"
+          "address"
         ],
         "additionalProperties": false
       },
@@ -47,78 +47,529 @@
       }
     },
     {
-      "name": "get_rpc_endpoint",
-      "description": "Get the public HTTPS RPC endpoint without an API key.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "network": {
-            "type": "string",
-            "description": "Network key from list_networks, e.g. eth, base or polkadot."
-          }
-        },
-        "required": [
-          "network"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true
-      }
-    },
-    {
-      "name": "get_rpc_methods",
-      "description": "Get selected public read methods, not a complete gateway allowlist.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "network": {
-            "type": "string",
-            "description": "Network key from list_networks, e.g. eth, base or polkadot."
-          }
-        },
-        "required": [
-          "network"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true
-      }
-    },
-    {
-      "name": "get_latest_block",
-      "description": "Read the latest block height or chain-specific equivalent.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "network": {
-            "type": "string",
-            "description": "Network key from list_networks, e.g. eth, base or polkadot."
-          }
-        },
-        "required": [
-          "network"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true
-      }
-    },
-    {
-      "name": "get_pricing",
-      "description": "Compare standard monthly OnFinality RPC plans in USD.",
+      "name": "eth_gas_price",
+      "description": "Ethereum: Read the suggested gas price per unit in wei and gwei.",
       "inputSchema": {
         "type": "object",
         "properties": {},
         "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "eth_latest_block",
+      "description": "Ethereum: Read the latest block height.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "eth_receipt",
+      "description": "Ethereum: Check a transaction outcome, block and gas used. Missing receipts may still be pending.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$",
+            "description": "Transaction hash"
+          }
+        },
+        "required": [
+          "hash"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "eth_fee_history",
+      "description": "Ethereum: Show five recent blocks of EIP-1559 base fees, 50th percentile tips and next base fee, in wei.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "eth_fee_budget",
+      "description": "Ethereum: Calculate the maximum ETH execution fee from a gas limit and a fee cap in wei per gas. Offline, excludes blob fees.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "gasLimit": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$",
+            "description": "Unsigned decimal integer string"
+          },
+          "maxFeePerGasWei": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$",
+            "description": "Unsigned decimal integer string"
+          }
+        },
+        "required": [
+          "gasLimit",
+          "maxFeePerGasWei"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "polygon_network",
+      "description": "Polygon PoS: Show mainnet chain ID, currency, public RPC endpoint and block explorer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "polygon_balance",
+      "description": "Polygon PoS: Read the latest native asset balance in base units and whole coins.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Public EVM address"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "polygon_gas_price",
+      "description": "Polygon PoS: Read the suggested gas price per unit in wei and gwei.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "polygon_latest_block",
+      "description": "Polygon PoS: Read the latest block height.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "polygon_receipt",
+      "description": "Polygon PoS: Check a transaction outcome, block and gas used. Missing receipts may still be pending.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$",
+            "description": "Transaction hash"
+          }
+        },
+        "required": [
+          "hash"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "polygon_transfers",
+      "description": "Polygon PoS: Decode up to 100 standard ERC-20 and ERC-721 Transfer events from one receipt. Amounts are raw units.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$",
+            "description": "Transaction hash"
+          }
+        },
+        "required": [
+          "hash"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "polygon_nft_owner",
+      "description": "Polygon PoS: Read the current ERC-721 ownerOf(tokenId) for an NFT contract.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Public EVM address"
+          },
+          "tokenId": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$",
+            "description": "Unsigned decimal integer string"
+          }
+        },
+        "required": [
+          "contract",
+          "tokenId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "bsc_network",
+      "description": "BNB Smart Chain: Show mainnet chain ID, currency, public RPC endpoint and block explorer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "bsc_balance",
+      "description": "BNB Smart Chain: Read the latest native asset balance in base units and whole coins.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Public EVM address"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "bsc_gas_price",
+      "description": "BNB Smart Chain: Read the suggested gas price per unit in wei and gwei.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "bsc_latest_block",
+      "description": "BNB Smart Chain: Read the latest block height.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "bsc_receipt",
+      "description": "BNB Smart Chain: Check a transaction outcome, block and gas used. Missing receipts may still be pending.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$",
+            "description": "Transaction hash"
+          }
+        },
+        "required": [
+          "hash"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "bsc_bep20_balance",
+      "description": "BNB Smart Chain: Read a BEP-20 balanceOf(owner) in raw token units without assuming decimals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Public EVM address"
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Public EVM address"
+          }
+        },
+        "required": [
+          "token",
+          "owner"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "bsc_bep20_allowance",
+      "description": "BNB Smart Chain: Read a BEP-20 allowance(owner, spender) in raw units and flag the maximum uint256 value.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Public EVM address"
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Public EVM address"
+          },
+          "spender": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Public EVM address"
+          }
+        },
+        "required": [
+          "token",
+          "owner",
+          "spender"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "arbitrum_network",
+      "description": "Arbitrum One: Show mainnet chain ID, currency, public RPC endpoint and block explorer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "arbitrum_balance",
+      "description": "Arbitrum One: Read the latest native asset balance in base units and whole coins.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Public EVM address"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "arbitrum_gas_price",
+      "description": "Arbitrum One: Read the suggested gas price per unit in wei and gwei.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "arbitrum_latest_block",
+      "description": "Arbitrum One: Read the latest block height.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "arbitrum_receipt",
+      "description": "Arbitrum One: Check a transaction outcome, block and gas used. Missing receipts may still be pending.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$",
+            "description": "Transaction hash"
+          }
+        },
+        "required": [
+          "hash"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "arbitrum_fee_breakdown",
+      "description": "Arbitrum One: Split the actual gas fee into parent-chain data and L2 execution when gasUsedForL1 is present.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$",
+            "description": "Transaction hash"
+          }
+        },
+        "required": [
+          "hash"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "arbitrum_block_context",
+      "description": "Arbitrum One: Read an Arbitrum One block by decimal L2 height and show its reported L1 block context.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,77})$",
+            "description": "Unsigned decimal integer string"
+          }
+        },
+        "required": [
+          "height"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -132,18 +583,17 @@
   "category": "developer",
   "icon": "https://onfinality.io/logo-512.png",
   "tags": [
-    "blockchain",
-    "rpc",
-    "web3",
     "ethereum",
-    "solana",
-    "polkadot"
+    "polygon",
+    "bsc",
+    "arbitrum",
+    "evm"
   ],
   "localizations": [
     {
       "locale": "zh-CN",
-      "name": "OnFinality 区块链 RPC",
-      "description": "查询支持的区块链、公共 RPC 地址、常用只读方法、最新区块高度和套餐价格。无需 API Key。"
+      "name": "OnFinality EVM 工具箱",
+      "description": "通过本地 stdio 使用 28 个只读工具，查询余额、交易回执、以太坊手续费、Polygon NFT、BSC 授权和 Arbitrum L1 费用。"
     }
   ]
 }
